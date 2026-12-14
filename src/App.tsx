@@ -18,6 +18,17 @@ const MOTIF_ORDER: MotifMode[] = [
 const STORAGE_KEY = 'ascii-tree-greeting-v1';
 const DEFAULT_GREETING = 'Merry Christmas';
 
+let sharedAudio: HTMLAudioElement | null = null;
+function getBackgroundAudio(): HTMLAudioElement {
+  if (!sharedAudio) {
+    sharedAudio = new Audio(christmasSongUrl);
+    sharedAudio.loop = true;
+    sharedAudio.volume = 0.52;
+    sharedAudio.preload = 'auto';
+  }
+  return sharedAudio;
+}
+
 export function App() {
   const sceneRef = useRef<SceneCanvasHandle>(null);
   const savedTimerRef = useRef<number | null>(null);
@@ -43,6 +54,7 @@ export function App() {
   const [isUiHidden, setIsUiHidden] = useState(false);
   const [hideCountdown, setHideCountdown] = useState(0);
   const [justSaved, setJustSaved] = useState(false);
+  const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
 
   const isUiHiddenRef = useRef(isUiHidden);
   useEffect(() => {
@@ -150,47 +162,83 @@ export function App() {
     };
   }, [clearCountdownTimer]);
 
-  // Always-on background Christmas song (loops continuously, starts immediately or on first user gesture)
+  // Always-on background Christmas song (attempts immediate unmuted autoplay;
+  // if browser blocks unmuted autoplay on fresh visit, pre-buffers muted and unmutes on first gesture)
   useEffect(() => {
-    const audio = new Audio(christmasSongUrl);
-    audio.loop = true;
-    audio.volume = 0.52;
-    audio.preload = 'auto';
-
+    const audio = getBackgroundAudio();
     let disposed = false;
 
+    const unlockEvents = [
+      'pointerdown',
+      'pointerup',
+      'click',
+      'keydown',
+      'touchstart',
+      'touchend',
+    ] as const;
+
     const removeUnlockListeners = () => {
-      window.removeEventListener('pointerdown', tryPlay, true);
-      window.removeEventListener('keydown', tryPlay, true);
-      window.removeEventListener('touchstart', tryPlay, true);
-      window.removeEventListener('wheel', tryPlay, true);
+      for (const evt of unlockEvents) {
+        window.removeEventListener(evt, unlockOnGesture, true);
+      }
     };
 
-    const tryPlay = () => {
+    const unlockOnGesture = () => {
       if (disposed) return;
+      audio.muted = false;
+      audio.volume = 0.52;
       void audio
         .play()
         .then(() => {
-          if (!disposed && !audio.paused) {
+          if (disposed) return;
+          if (!audio.paused && !audio.muted) {
+            setNeedsAudioUnlock(false);
             removeUnlockListeners();
           }
         })
         .catch(() => {
-          // Autoplay blocked before user gesture; keep unlock listeners armed
+          if (!disposed) setNeedsAudioUnlock(true);
         });
     };
 
-    window.addEventListener('pointerdown', tryPlay, { capture: true, passive: true });
-    window.addEventListener('keydown', tryPlay, { capture: true, passive: true });
-    window.addEventListener('touchstart', tryPlay, { capture: true, passive: true });
-    window.addEventListener('wheel', tryPlay, { capture: true, passive: true });
-    tryPlay();
+    const tryInitialAutoplay = () => {
+      if (disposed) return;
+      audio.muted = false;
+      audio.volume = 0.52;
+      void audio
+        .play()
+        .then(() => {
+          if (disposed) return;
+          if (!audio.paused && !audio.muted) {
+            setNeedsAudioUnlock(false);
+            removeUnlockListeners();
+          }
+        })
+        .catch(() => {
+          if (disposed) return;
+          // Browser blocked unmuted autoplay before user interaction:
+          // pre-start muted so audio buffer is ready and reveal subtle tap-for-sound pill
+          setNeedsAudioUnlock(true);
+          audio.muted = true;
+          void audio.play().catch(() => {});
+        });
+    };
+
+    for (const evt of unlockEvents) {
+      window.addEventListener(evt, unlockOnGesture, { capture: true, passive: true });
+    }
+
+    if (audio.readyState >= 2) {
+      tryInitialAutoplay();
+    } else {
+      const onCanPlay = () => tryInitialAutoplay();
+      audio.addEventListener('canplay', onCanPlay, { once: true });
+      tryInitialAutoplay();
+    }
 
     return () => {
       disposed = true;
       removeUnlockListeners();
-      audio.pause();
-      audio.src = '';
     };
   }, []);
 
@@ -259,6 +307,25 @@ export function App() {
           onGreetingChange={handleGreetingChange}
           theme={controlState.theme}
         />
+        {needsAudioUnlock && (
+          <div className="audio-unlock-pill" role="status" aria-live="polite">
+            <svg
+              className="audio-unlock-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+            <span>Tap anywhere to play music</span>
+          </div>
+        )}
         <ControlBar
           state={controlState}
           isHidden={isUiHidden}
