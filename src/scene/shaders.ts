@@ -93,21 +93,21 @@ export function createAsciiMorphMaterial({
         float twinkleAmp = mix(0.14, 0.28, clamp(aKind, 0.0, 1.0));
         float twinkle = (1.0 - twinkleAmp * 0.5) + twinkleAmp * sin(uTime * uTwinkleSpeed + aPhase * 2.1);
 
-        // Dim & subtly shrink central tree canopy when an interior motif is active
+        // Dim & shrink central tree canopy strongly when an interior motif is active so motifs never clash with tree colors
         float radialXZ = length(position.xz);
-        float inCore = (1.0 - smoothstep(0.85, 1.55, radialXZ))
-          * smoothstep(0.25, 0.70, position.y)
-          * (1.0 - smoothstep(3.65, 4.35, position.y));
-        float coreFade = mix(1.0, 1.0 - 0.78 * inCore * uReindeer * (1.0 - eased), uDimCenterForReindeer);
+        float inCore = (1.0 - smoothstep(0.75, 1.38, radialXZ))
+          * smoothstep(0.20, 0.65, position.y)
+          * (1.0 - smoothstep(3.55, 4.25, position.y));
+        float coreFade = mix(1.0, 1.0 - 0.88 * inCore * uReindeer * (1.0 - eased), uDimCenterForReindeer);
 
         vColor = baseColor * twinkle * coreFade;
         vCharIndex = aCharIndex;
-        vAlpha = mix(1.0, 0.92, eased) * mix(1.0, 0.32, inCore * uReindeer * uDimCenterForReindeer * (1.0 - eased));
+        vAlpha = mix(1.0, 0.92, eased) * mix(1.0, 0.14, inCore * uReindeer * uDimCenterForReindeer * (1.0 - eased));
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         gl_Position = projectionMatrix * mvPosition;
 
-        float sizeBoost = mix(1.0, 1.15, eased) * mix(1.0, 0.72, inCore * uReindeer * uDimCenterForReindeer * (1.0 - eased));
+        float sizeBoost = mix(1.0, 1.15, eased) * mix(1.0, 0.58, inCore * uReindeer * uDimCenterForReindeer * (1.0 - eased));
         gl_PointSize = clamp(aSize * sizeBoost * uPixelRatio * (uViewportScale / max(-mvPosition.z, 1.0)), 2.0, 64.0);
       }
     `,
@@ -371,6 +371,45 @@ export function createMotifMaterial({
         float alpha = glyph * vAlpha;
         if (alpha < 0.24) discard;
         gl_FragColor = vec4(vColor, alpha);
+      }
+    `,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+  });
+}
+
+export function createMotifBackdropMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uWeight: { value: 0 },
+      uScatter: { value: 0 },
+    },
+    vertexShader: /* glsl */ `
+      precision highp float;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      uniform float uWeight;
+      uniform float uScatter;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 centered = (vUv - 0.5) * 2.0;
+        float dist2 = dot(centered, centered);
+        if (dist2 > 1.0) discard;
+
+        float gaussian = exp(-dist2 * 3.1) * smoothstep(1.0, 0.25, sqrt(dist2));
+        float alpha = gaussian * 0.68 * uWeight * (1.0 - uScatter);
+        if (alpha < 0.01) discard;
+
+        gl_FragColor = vec4(0.008, 0.012, 0.032, alpha);
       }
     `,
     transparent: true,

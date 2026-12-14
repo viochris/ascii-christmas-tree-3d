@@ -1,6 +1,6 @@
 <div align="center">
 
-# 3D ASCII Christmas Tree — Interactive WebGL Particle Experience
+# 3D ASCII Christmas Tree: Interactive WebGL Particle Experience
 
 **A full-screen interactive 3D ASCII & particle Christmas tree built with Three.js and custom GLSL shaders: morph between Rainbow and Classic themes, scatter into a cosmic starfield, switch 6 festive 3D motifs (including Santa & Fairy), launch fireworks, enjoy always-on Jingle Bells audio, and export clean screenshots.**
 
@@ -78,7 +78,7 @@ Standard particle demos often devolve into blurry circular blobs when additive g
 | **Crisp, upright ASCII typography** | A shared `1024×1024` `4×4` `CanvasTexture` atlas (`flipY = false`, `SRGBColorSpace`, inset cell UVs) ensures every glyph samples upright with zero atlas bleed. |
 | **Luminous glow without white wash-out** | Volumetric layers (tree, gifts, interior motifs) use `NormalBlending` + alpha-cutout discard while `UnrealBloomPass` (`threshold: 0.72`, `strength: 0.42`) blooms only bright ornaments, starlight, fireworks, and golden rings. |
 | **60 fps zero-GC animation loop** | Scatter arcs, color morphs, ring rotations, falling snow, shooting stars, fireworks, fairy wing flaps, Santa arm waves, and cursor trails run in vertex shaders with zero per-frame object allocations. |
-| **Full-screen canvas, minimal UI** | Only a subtle editable greeting at the top, a floating frosted-glass pill dock at the bottom, and always-on festive music with zero clutter — plus a **Hide UI** mode with a 5-second countdown and tap-anywhere restore. |
+| **Full-screen canvas, minimal UI** | Only a subtle editable greeting at the top, a floating frosted-glass pill dock at the bottom, and always-on festive music with zero clutter, plus a **Hide UI** mode with a 5-second countdown and tap-anywhere restore. |
 | **Desktop, laptop, tablet & mobile ready** | Adapts particle budgets (`isMobile`), pixel ratio (`<= 1.5` mobile / `<= 2` desktop), camera distance (`computeIdealDistance`), and dock layout (1-row desktop pill, 4×2 tablet/mobile dock, compact landscape bar). |
 
 ---
@@ -329,7 +329,7 @@ Open **http://localhost:5173/** in your browser.
 
 ## Configuration and Scripts
 
-No API keys or `.env` files are required — everything runs 100% locally in the browser.
+No API keys or `.env` files are required: everything runs 100% locally in the browser.
 
 | Command | Description |
 |---|---|
@@ -395,7 +395,7 @@ npm run build
 
 | Problem | Likely cause and fix |
 |---|---|
-| Music does not play immediately on load | Browsers require a user gesture for unmuted audio — click, tap, scroll, or press any key once to start playback automatically. |
+| Music does not play immediately on load | Browsers require a user gesture for unmuted audio: click, tap, scroll, or press any key once to start playback automatically. |
 | Blank screen or *"Unable to initialize 3D WebGL Scene"* | Hardware acceleration / WebGL may be disabled or blocked after a GPU reset. Enable hardware acceleration or reload in a fresh tab. |
 | `npm run dev` says port `5173` is busy | Stop any existing Vite process on `5173`, or run `npx vite --port 5174`. |
 | Saved PNG looks smaller than monitor resolution | Pixel ratio is capped (`<= 2` desktop, `<= 1.5` mobile) for 60 fps performance. |

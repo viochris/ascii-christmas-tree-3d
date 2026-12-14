@@ -18,15 +18,15 @@ interface RawSantaPt {
   wave: number;
 }
 
-const RED_SUIT = new THREE.Color(1.18, 0.22, 0.28);
-const BRIGHT_RED = new THREE.Color(1.30, 0.26, 0.34);
-const SNOW_WHITE = new THREE.Color(1.06, 1.12, 1.22);
-const WARM_SKIN = new THREE.Color(1.12, 0.84, 0.68);
-const ROSY_CHEEK = new THREE.Color(1.22, 0.45, 0.52);
-const GOLD_BUCKLE = new THREE.Color(1.32, 1.08, 0.34);
-const BELT_SLATE = new THREE.Color(0.55, 0.65, 0.80);
-const SACK_GOLD = new THREE.Color(1.06, 0.78, 0.38);
-const SACK_GIFT_CYAN = new THREE.Color(0.42, 1.18, 1.28);
+const RED_SUIT = new THREE.Color(1.30, 0.16, 0.22);
+const BRIGHT_RED = new THREE.Color(1.42, 0.20, 0.28);
+const SNOW_WHITE = new THREE.Color(1.18, 1.24, 1.36);
+const WARM_SKIN = new THREE.Color(1.20, 0.88, 0.70);
+const ROSY_CHEEK = new THREE.Color(1.34, 0.44, 0.52);
+const GOLD_BUCKLE = new THREE.Color(1.45, 1.16, 0.36);
+const BELT_SLATE = new THREE.Color(0.65, 0.75, 0.92);
+const SACK_GOLD = new THREE.Color(1.18, 0.86, 0.40);
+const SACK_GIFT_CYAN = new THREE.Color(0.45, 1.28, 1.38);
 
 // Main coat & hat outline polygons for clean non-clumping ASCII Santa
 const HAT_POLYGON: Point2D[] = [

@@ -5,7 +5,11 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import type { SceneControlState, ThemeMode } from '../types';
-import { createAsciiAtlasTexture, redrawAsciiAtlas } from './AsciiAtlas';
+import {
+  createAsciiAtlasTexture,
+  redrawAsciiAtlas,
+} from './AsciiAtlas';
+import { createMotifBackdropMaterial } from './shaders';
 import { createBellLayer } from './layers/BellLayer';
 import { createCursorTrailLayer, type CursorTrailLayerResult } from './layers/CursorTrailLayer';
 import { createFairyLayer } from './layers/FairyLayer';
@@ -46,6 +50,9 @@ export class TreeSceneController {
   private readonly auroraMat: THREE.ShaderMaterial;
   private readonly shootingStarsMat: THREE.ShaderMaterial;
   private readonly shootingStarsPoints: THREE.Points;
+
+  private readonly motifBackdropMat: THREE.ShaderMaterial;
+  private readonly motifBackdropMesh: THREE.Mesh;
 
   private readonly reindeerMat: THREE.ShaderMaterial;
   private readonly reindeerPoints: THREE.Points;
@@ -241,6 +248,18 @@ export class TreeSceneController {
     this.geometries.push(gifts.geometry);
     this.materials.push(gifts.material);
     this.scene.add(gifts.points);
+
+    // Soft dark Gaussian pocket behind interior motifs (order 9 < motif order 10) for crisp zero-clash contrast
+    const backdropGeo = new THREE.PlaneGeometry(3.1, 3.9);
+    this.motifBackdropMat = createMotifBackdropMaterial();
+    this.motifBackdropMesh = new THREE.Mesh(backdropGeo, this.motifBackdropMat);
+    this.motifBackdropMesh.position.set(0, 2.08, 0);
+    this.motifBackdropMesh.renderOrder = 9;
+    this.motifBackdropMesh.frustumCulled = false;
+    this.motifBackdropMesh.visible = false;
+    this.geometries.push(backdropGeo);
+    this.materials.push(this.motifBackdropMat);
+    this.scene.add(this.motifBackdropMesh);
 
     const reindeer = createReindeerLayer(this.atlasTexture, this.isMobile);
     this.reindeerMat = reindeer.material;
@@ -607,6 +626,11 @@ export class TreeSceneController {
       this.currentBell,
       this.currentSanta,
     );
+
+    this.motifBackdropMat.uniforms.uWeight.value = interiorDim;
+    this.motifBackdropMat.uniforms.uScatter.value = this.currentScatter;
+    this.motifBackdropMesh.quaternion.copy(this.camera.quaternion);
+    this.motifBackdropMesh.visible = interiorDim > 0.005 && this.currentScatter < 0.95;
 
     for (const mat of [this.treeMat, this.starMat, this.giftsMat]) {
       mat.uniforms.uTime.value = elapsed;

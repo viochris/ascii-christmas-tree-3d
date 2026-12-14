@@ -218,7 +218,7 @@ export function createBellLayer(
     atlas,
     swingAmp: 0.11,
     swingPivotY: 3.18,
-    tintColor: new THREE.Color(1.06, 0.98, 0.78),
+    tintColor: new THREE.Color(1.24, 1.08, 0.62),
   });
 
   const points = new THREE.Points(geometry, material);
