@@ -55,7 +55,7 @@
 
 At a glance:
 
-| | |
+| Aspect | Details |
 |---|---|
 | **Type** | Interactive full-screen 3D WebGL web application (`100vw × 100dvh`) |
 | **What it does** | 3D ASCII Christmas tree, Rainbow↔Classic theme morph, Scatter/Assemble explosion, 6 festive 3D ASCII motifs, sky aurora & meteors, interactive fireworks, cursor comet trail, clean PNG export, always-on background audio |
