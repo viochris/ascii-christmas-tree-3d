@@ -148,42 +148,6 @@ body,
   box-shadow: 0 0 24px rgba(255, 210, 74, 0.26);
 }
 
-/* Subtle pill shown ONLY while browser blocks unmuted autoplay before first interaction */
-.audio-unlock-pill {
-  position: fixed;
-  top: max(60px, calc(env(safe-area-inset-top) + 48px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  pointer-events: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(7, 10, 20, 0.56);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(235, 242, 255, 0.84);
-  font-size: 0.7rem;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  animation: audioPillPulse 2.2s ease-in-out infinite;
-}
-
-.audio-unlock-icon {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-  color: #ffd86b;
-}
-
-@keyframes audioPillPulse {
-  0%, 100% { opacity: 0.78; }
-  50% { opacity: 1; }
-}
-
 /* Bottom glassmorphic dark floating control bar */
 .control-bar-wrap {
   position: fixed;
