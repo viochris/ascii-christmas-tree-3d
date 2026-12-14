@@ -6,6 +6,7 @@ export type MotifMode =
   | 'reindeer'
   | 'snowflake'
   | 'bell'
+  | 'santa'
   | 'sleigh';
 
 export interface SceneControlState {

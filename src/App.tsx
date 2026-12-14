@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import christmasSongUrl from '../song/tunetank-jingle-bells-348411.mp3';
 import { ControlBar } from './components/ControlBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GreetingHeader } from './components/GreetingHeader';
@@ -11,6 +12,7 @@ const MOTIF_ORDER: MotifMode[] = [
   'reindeer',
   'snowflake',
   'bell',
+  'santa',
   'sleigh',
 ];
 const STORAGE_KEY = 'ascii-tree-greeting-v1';
@@ -147,6 +149,50 @@ export function App() {
       clearCountdownTimer();
     };
   }, [clearCountdownTimer]);
+
+  // Always-on background Christmas song (loops continuously, starts immediately or on first user gesture)
+  useEffect(() => {
+    const audio = new Audio(christmasSongUrl);
+    audio.loop = true;
+    audio.volume = 0.52;
+    audio.preload = 'auto';
+
+    let disposed = false;
+
+    const removeUnlockListeners = () => {
+      window.removeEventListener('pointerdown', tryPlay, true);
+      window.removeEventListener('keydown', tryPlay, true);
+      window.removeEventListener('touchstart', tryPlay, true);
+      window.removeEventListener('wheel', tryPlay, true);
+    };
+
+    const tryPlay = () => {
+      if (disposed) return;
+      void audio
+        .play()
+        .then(() => {
+          if (!disposed && !audio.paused) {
+            removeUnlockListeners();
+          }
+        })
+        .catch(() => {
+          // Autoplay blocked before user gesture; keep unlock listeners armed
+        });
+    };
+
+    window.addEventListener('pointerdown', tryPlay, { capture: true, passive: true });
+    window.addEventListener('keydown', tryPlay, { capture: true, passive: true });
+    window.addEventListener('touchstart', tryPlay, { capture: true, passive: true });
+    window.addEventListener('wheel', tryPlay, { capture: true, passive: true });
+    tryPlay();
+
+    return () => {
+      disposed = true;
+      removeUnlockListeners();
+      audio.pause();
+      audio.src = '';
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

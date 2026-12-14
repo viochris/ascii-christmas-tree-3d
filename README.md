@@ -2,7 +2,7 @@
 
 # 3D ASCII Christmas Tree — Interactive WebGL Particle Experience
 
-**A full-screen interactive 3D ASCII & particle Christmas tree built with Three.js and custom GLSL shaders: morph between Rainbow and Classic themes, scatter into a cosmic starfield, switch 3D motifs, launch fireworks, and export clean screenshots.**
+**A full-screen interactive 3D ASCII & particle Christmas tree built with Three.js and custom GLSL shaders: morph between Rainbow and Classic themes, scatter into a cosmic starfield, switch 6 festive 3D motifs (including Santa & Fairy), launch fireworks, enjoy always-on Jingle Bells audio, and export clean screenshots.**
 
 [![GitHub Repo](https://img.shields.io/badge/GitHub-viochris%2Fascii--christmas--tree--3d-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/viochris/ascii-christmas-tree-3d)
 [![React](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
@@ -15,9 +15,9 @@
 
 <br />
 
-<img src="img/01-hero-rainbow-fairy.png" alt="3D ASCII Christmas Tree in Rainbow mode with circling Fairy, falling snow, meteors, and glassmorphic controls" width="860" />
+<img src="img/demo-showcase.gif" alt="Interactive 3D ASCII Christmas Tree live demo: Rainbow + Fairy, Classic + Santa, Fireworks, and Scatter/Assemble" width="860" />
 
-<sub>Rainbow theme with the circling ASCII Fairy and pixie-dust spiral trace, golden 5-pointed star topper, ASCII gift boxes, shooting stars, and falling snow.</sub>
+<sub>Interactive demo: Rainbow + Fairy spiral trace, Classic + waving ASCII Santa, sky fireworks, and Scatter / Assemble cosmic explosion.</sub>
 
 <br />
 
@@ -51,35 +51,35 @@
 
 ## Overview
 
-**3D ASCII Christmas Tree** is an interactive client-side 3D WebGL experience built with **React 19**, **TypeScript**, and **Three.js**. Every needle, ornament, gift box, star, snowflake, meteor, firework, and motif silhouette is rendered as crisp, luminous ASCII typography (`%`, `X`, `#`, `*`, `o`, `.`, `0`, `+`, `@`, `^`, `=`, `:`, `~`, `x`, `&`, `$`) sampled from a single shared mipmapped `CanvasTexture` atlas and animated directly on the GPU.
+**3D ASCII Christmas Tree** is an interactive client-side 3D WebGL experience built with **React 19**, **TypeScript**, and **Three.js**. Every needle, ornament, gift box, star, snowflake, meteor, firework, and motif silhouette is rendered as crisp, luminous ASCII typography (`%`, `X`, `#`, `*`, `o`, `.`, `0`, `+`, `@`, `^`, `=`, `:`, `~`, `x`, `&`, `$`) sampled from a single shared mipmapped `CanvasTexture` atlas and animated directly on the GPU, accompanied by always-on looping *Jingle Bells* background music.
 
 At a glance:
 
 | | |
 |---|---|
 | **Type** | Interactive full-screen 3D WebGL web application (`100vw × 100dvh`) |
-| **What it does** | 3D ASCII Christmas tree, Rainbow↔Classic theme morph, Scatter/Assemble explosion, 5 3D ASCII motifs, sky aurora & meteors, interactive fireworks, cursor comet trail, clean PNG export |
+| **What it does** | 3D ASCII Christmas tree, Rainbow↔Classic theme morph, Scatter/Assemble explosion, 6 festive 3D ASCII motifs, sky aurora & meteors, interactive fireworks, cursor comet trail, clean PNG export, always-on background audio |
 | **Rendering** | Custom GLSL shaders + `EffectComposer` (`HalfFloatType` render target + `UnrealBloomPass` + `OutputPass`) |
 | **Languages** | TypeScript + GLSL |
 | **Data storage** | Client-only (`localStorage` stores the customized top greeting) |
-| **Target FPS** | Smooth 60 fps on desktop and mobile with adaptive particle budgets and pixel-ratio capping |
-| **Status** | Version 1.0.0 |
+| **Target FPS** | Smooth 60 fps across desktop, laptop, tablet, and mobile with adaptive particle budgets and pixel-ratio capping |
+| **Status** | Version 1.1.0 |
 
-The engineering decisions behind bloom balance, glyph orientation, GPU ring buffers, and responsive camera framing are documented in [Design Challenges and Solutions](#design-challenges-and-solutions).
+The engineering decisions behind bloom balance, glyph orientation, GPU ring buffers, autoplay audio unlocking, and responsive camera framing are documented in [Design Challenges and Solutions](#design-challenges-and-solutions).
 
 ---
 
 ## Visual Concept and Design Goals
 
-Standard particle demos often devolve into blurry circular blobs when additive glow is added. This project was built around keeping every ASCII character sharp, legible, and responsive across screens.
+Standard particle demos often devolve into blurry circular blobs when additive glow is added. This project was built around keeping every ASCII character sharp, legible, and responsive across all platforms.
 
 | Goal | How 3D ASCII Christmas Tree achieves it |
 |---|---|
 | **Crisp, upright ASCII typography** | A shared `1024×1024` `4×4` `CanvasTexture` atlas (`flipY = false`, `SRGBColorSpace`, inset cell UVs) ensures every glyph samples upright with zero atlas bleed. |
 | **Luminous glow without white wash-out** | Volumetric layers (tree, gifts, interior motifs) use `NormalBlending` + alpha-cutout discard while `UnrealBloomPass` (`threshold: 0.72`, `strength: 0.42`) blooms only bright ornaments, starlight, fireworks, and golden rings. |
-| **60 fps zero-GC animation loop** | Scatter arcs, color morphs, ring rotations, falling snow, shooting stars, fireworks, fairy wing flaps, and cursor trails run in vertex shaders with zero per-frame object allocations. |
-| **Full-screen canvas, minimal UI** | Only a subtle editable greeting at the top and a floating frosted-glass pill dock at the bottom — plus a **Hide UI** mode with a 5-second countdown and tap-anywhere restore. |
-| **Desktop, laptop, and mobile ready** | Adapts particle budgets (`isMobile`), pixel ratio (`<= 1.5` mobile / `<= 2` desktop), camera distance (`computeIdealDistance`), and dock layout (1-row desktop pill vs. 4×2 mobile dock). |
+| **60 fps zero-GC animation loop** | Scatter arcs, color morphs, ring rotations, falling snow, shooting stars, fireworks, fairy wing flaps, Santa arm waves, and cursor trails run in vertex shaders with zero per-frame object allocations. |
+| **Full-screen canvas, minimal UI** | Only a subtle editable greeting at the top, a floating frosted-glass pill dock at the bottom, and always-on festive music with zero clutter — plus a **Hide UI** mode with a 5-second countdown and tap-anywhere restore. |
+| **Desktop, laptop, tablet & mobile ready** | Adapts particle budgets (`isMobile`), pixel ratio (`<= 1.5` mobile / `<= 2` desktop), camera distance (`computeIdealDistance`), and dock layout (1-row desktop pill, 4×2 tablet/mobile dock, compact landscape bar). |
 
 ---
 
@@ -97,21 +97,22 @@ Standard particle demos often devolve into blurry circular blobs when additive g
 
 * **Rainbow (default):** Iridescent helical gradient across cyan, magenta, neon mint, violet, and solar gold, paired with rainbow floor rings and cool aurora glow.
 * **Classic Christmas:** Multi-tone emerald pine needles, crimson red and warm gold ornaments, rich brown trunk, traditional gift palettes, and luminous concentric **golden ASCII floor rings**.
-* Switching themes smoothly damps `uTheme` (`0 ↔ 1`) on the GPU across the tree, gifts, floor, aurora, meteors, fireworks, and cursor trail.
+* Switching themes smoothly damps `uTheme` (`0 ↔ 1`) on the GPU across the tree, gifts, floor, aurora, meteors, fireworks, fairy trace, and cursor trail.
 
 ### 3. Scatter & Assemble Particle Transition
 
 * Triggers a staggered helical explosion (`uScatter: 0 ↔ 1`) where every tree, star, gift, and motif particle swirls outward into a gently drifting cosmic starfield and smoothly reassembles on command.
 
-### 4. Five Interactive 3D ASCII Motifs
+### 4. Six Interactive 3D ASCII Motifs
 
-Cycle through five distinct GPU-animated ASCII silhouettes via the **Motif** button (or `R` / `M`):
+Cycle through six distinct GPU-animated ASCII silhouettes via the **Motif** button (or `R` / `M`):
 
 1. **Fairy (default):** A luminous winged ASCII fairy with fluttering butterfly wings dancing up and down outside the tree along a 3D helical path, trailing a long sparkling pixie-dust ribbon.
 2. **Reindeer:** An anatomical prancing stag silhouette with twin 3D branching antlers centered inside the tree, dynamically tracking the camera's Y-azimuth (`uYaw`) so it always presents a crisp 3/4 side profile while the center canopy dims for contrast.
 3. **Snowflake:** A 6-fold symmetric crystalline ASCII snowflake spinning gently inside the tree.
 4. **Bell:** A warm pearl-gold Christmas bell with top ribbon bow, hanging clapper, sound-chime arcs, and pendulum swing.
-5. **Sleigh:** Santa's sleigh with gift sack, golden runners, stardust wake, and two tandem flying reindeer (complete with Rudolph's red nose) orbiting the upper tree.
+5. **Santa:** A colorful multi-tone ASCII Santa Claus inside the tree wearing his red coat with white fur trim, golden belt buckle, red-and-white hat with pom-pom, fluffy beard, gift sack, and cheerfully waving arm (`aWave`).
+6. **Sleigh:** Santa's sleigh with gift sack, golden runners, stardust wake, and two tandem flying reindeer (complete with Rudolph's red nose) orbiting the upper tree.
 
 ### 5. Sky Atmosphere: Snow, Meteors & Northern Lights
 
@@ -125,7 +126,12 @@ Cycle through five distinct GPU-animated ASCII silhouettes via the **Motif** but
 * Dragging to orbit (> `6px` pointer travel) never triggers an accidental firework.
 * **Cursor Comet Trail:** Moving the pointer across the screen spawns luminous ASCII stardust (`*`, `+`, `x`, `~`, `.`) along the cursor's trajectory in a `96`-particle screen-space ring buffer.
 
-### 7. Clean PNG Export, Hide UI (`5s` Countdown) & Custom Greeting
+### 7. Always-On Christmas Background Song
+
+* Bundled festive soundtrack (`tunetank-jingle-bells-348411.mp3`) loops seamlessly (`audio.loop = true`) without adding extra clutter to the UI.
+* Attempts immediate playback on load and automatically unlocks on the first pointer, keyboard, touch, or scroll interaction across all browsers.
+
+### 8. Clean PNG Export, Hide UI (`5s` Countdown) & Custom Greeting
 
 * **Save PNG (`P`):** Synchronously renders a fresh frame (temporarily hiding the cursor trail), composites the top greeting onto an offscreen canvas with theme-matched glow, and downloads `ascii-christmas-tree.png` without the bottom controls.
 * **Hide UI (`H` / `Esc`):** Smoothly hides the bottom bar and displays a non-blocking `"Tap anywhere to show controls"` toast with a live **`5s → 4s → 3s → 2s → 1s`** countdown before fading out completely. Tapping anywhere on screen restores the controls cleanly without firing a firework.
@@ -135,17 +141,33 @@ Cycle through five distinct GPU-animated ASCII silhouettes via the **Motif** but
 
 ## Screenshots
 
-> The default **Rainbow + Fairy** view is shown at the top of this README. Below are additional verified states and the responsive mobile layout in [`img/`](./img).
+> All desktop screenshots below were captured in **Full-HD (`1920×1080`)** and live in [`img/`](./img).
 
-| Classic + Fairy & Pixie Trace | Classic + Reindeer Silhouette |
-|:---:|:---:|
-| ![Classic emerald pine tree with circling Fairy and golden pixie-dust trace](img/02-classic-fairy.png) | ![Classic Christmas tree with glowing white ASCII Reindeer inside](img/03-classic-reindeer.png) |
-| Classic emerald pine, red/gold ornaments, and the **Fairy** with golden spiral trace. | Camera-tracking **Reindeer** silhouette inside the dimmed core + golden floor rings. |
+### Hero View (`1920×1080`)
 
-| Orbiting Santa's Sleigh + Fireworks | Mobile Portrait (`390×844`) 4×2 Dock |
+<img src="img/01-hero-rainbow-fairy.png" alt="Full-HD Rainbow theme with circling Fairy and pixie-dust spiral trace" width="860" />
+
+*Default Rainbow theme in Full-HD (`1920×1080`) featuring the circling winged Fairy, golden star topper, ASCII gift boxes, and single-row glassmorphic dock.*
+
+### Themes, Motifs, Fireworks & Mobile Dock
+
+| Classic + Fairy & Golden Trace | Classic + Waving ASCII Santa |
 |:---:|:---:|
-| ![Santa's sleigh orbiting upper tree with pink and gold ASCII fireworks](img/04-sleigh-fireworks.png) | ![Responsive mobile portrait layout with 4x2 glassmorphic control dock](img/05-mobile-layout.png) |
-| **Sleigh** + flying reindeer orbiting the upper tree alongside ASCII firework bursts. | Adaptive camera distance + balanced **4×2** touch dock on narrow portrait screens. |
+| ![Full-HD Classic theme with circling Fairy and golden trace](img/02-classic-fairy.png) | ![Full-HD Classic theme with multi-color ASCII Santa inside tree](img/03-classic-santa.png) |
+| **Classic** emerald pine, red/gold ornaments, and **Fairy** with golden spiral trace. | **Santa** inside the tree with red suit, white beard, gold buckle, gift sack & waving arm. |
+
+| Classic + Camera-Tracking Reindeer | Orbiting Santa's Sleigh + Fireworks |
+|:---:|:---:|
+| ![Full-HD Classic theme with glowing white ASCII Reindeer inside tree](img/04-classic-reindeer.png) | ![Full-HD Classic theme with orbiting Sleigh and emerald/white ASCII fireworks](img/05-sleigh-fireworks.png) |
+| **Reindeer** stag silhouette tracking camera azimuth inside the dimmed core + golden rings. | **Sleigh** + flying reindeer orbiting the upper tree alongside ASCII firework bursts. |
+
+<div align="center">
+
+<img src="img/06-mobile-layout.png" alt="Mobile Portrait 390x844 layout with symmetric 4x2 glassmorphic dock" width="320" />
+
+*Mobile Portrait (`390×844`) responsive framing with the symmetric **4×2** touch dock.*
+
+</div>
 
 ---
 
@@ -155,8 +177,8 @@ Cycle through five distinct GPU-animated ASCII silhouettes via the **Motif** but
 
 ```mermaid
 flowchart LR
-    subgraph UI[React 19 UI Layer]
-        APP[App State & Shortcuts]
+    subgraph UI[React 19 UI & Audio Layer]
+        APP[App State, Shortcuts & Audio Loop]
         HDR[GreetingHeader]
         BAR[ControlBar + 5s Countdown]
         APP --- HDR
@@ -166,7 +188,7 @@ flowchart LR
     subgraph Engine[Three.js Scene Controller]
         CTRL[TreeSceneController]
         ATLAS[Shared 1024x1024 ASCII Atlas]
-        LAYERS[11 GPU Particle & Mesh Layers]
+        LAYERS[12 GPU Particle & Mesh Layers]
         POST[EffectComposer + UnrealBloomPass + OutputPass]
         CTRL --> ATLAS
         CTRL --> LAYERS
@@ -185,7 +207,7 @@ sequenceDiagram
     participant Ctrl as TreeSceneController
     participant GPU as GLSL Vertex/Fragment Shaders
 
-    User->>DOM: Drag / Zoom / Tap / Toggle Controls
+    User->>DOM: First Tap / Key / Drag (also unlocks Jingle Bells audio)
     DOM->>Ctrl: applyState() / triggerFirework() / spawn trail
     Ctrl->>Ctrl: Timer.update() + MathUtils.damp() weights
     Ctrl->>GPU: Update scalar/array uniforms (uTime, uScatter, uTheme, uYaw)
@@ -203,7 +225,7 @@ sequenceDiagram
 |---|---|---|
 | **Scatter / Assemble** | Explode particles outward or reassemble the tree | `Space` |
 | **Theme: Rainbow / Classic** | Morph colors between Rainbow and Classic Christmas | `T` |
-| **Motif** | Cycle `Fairy` → `Reindeer` → `Snowflake` → `Bell` → `Sleigh` → `Off` | `R` or `M` |
+| **Motif** | Cycle `Fairy` → `Reindeer` → `Snowflake` → `Bell` → `Santa` → `Sleigh` → `Off` | `R` or `M` |
 | **Snow** | Toggle falling ASCII snow | `S` |
 | **Meteors** | Toggle diagonal ASCII shooting stars | `C` |
 | **Firework** (or click sky) | Launch an ASCII firework burst | `F` |
@@ -221,6 +243,7 @@ sequenceDiagram
 | **Framework** | [React 19](https://react.dev/), [TypeScript 5.8](https://www.typescriptlang.org/) |
 | **3D & Post-Processing** | [Three.js](https://threejs.org/) (`WebGLRenderer`, `OrbitControls`, `EffectComposer`, `RenderPass`, `UnrealBloomPass`, `OutputPass`, `THREE.Timer`) |
 | **Shaders** | Custom GLSL ES 1.00 vertex & fragment shaders |
+| **Audio** | Native HTML5 `HTMLAudioElement` (`tunetank-jingle-bells-348411.mp3`) with gesture-unlocked looping |
 | **Styling** | Pure CSS with glassmorphic backdrop blur, CSS grid/flexbox, and safe-area insets |
 | **Build Tooling** | [Vite 6](https://vite.dev/) with manual vendor chunk splitting (`react-vendor`, `three`) |
 
@@ -230,10 +253,12 @@ sequenceDiagram
 
 ```text
 ascii-christmas-tree-3d/
-├── img/                                  # Verified README screenshots (5 PNGs)
+├── img/                                  # Full-HD screenshots & HD demo GIF
+├── song/
+│   └── tunetank-jingle-bells-348411.mp3  # Bundled looping Christmas background soundtrack
 ├── src/
 │   ├── components/
-│   │   ├── ControlBar.tsx                # Floating glassmorphic bar, 4x2 mobile dock & 5s countdown toast
+│   │   ├── ControlBar.tsx                # Floating glassmorphic bar, 4x2 dock & 5s countdown toast
 │   │   ├── ErrorBoundary.tsx             # WebGL fallback error boundary
 │   │   ├── GreetingHeader.tsx            # Inline-editable top greeting title
 │   │   └── SceneCanvas.tsx               # Canvas wrapper & imperative scene handle
@@ -246,6 +271,7 @@ ascii-christmas-tree-3d/
 │   │   │   ├── FloorLayer.ts             # Radial glow disc + 5 rotating concentric ASCII rings
 │   │   │   ├── GiftsLayer.ts             # 7 structured ASCII gift boxes with ribbons & bows
 │   │   │   ├── ReindeerLayer.ts          # Camera-tracking prancing stag + 3D branching antlers
+│   │   │   ├── SantaLayer.ts             # Multi-color waving ASCII Santa Claus + gift sack
 │   │   │   ├── SkyEffectsLayer.ts        # Northern-lights aurora + 7 diagonal shooting stars
 │   │   │   ├── SleighLayer.ts            # Orbiting Santa's sleigh + 2 tandem flying reindeer
 │   │   │   ├── SnowflakeLayer.ts         # Rotating 6-fold symmetric ASCII crystal snowflake
@@ -257,10 +283,11 @@ ascii-christmas-tree-3d/
 │   │   ├── shaders.ts                    # All custom GLSL ShaderMaterials
 │   │   ├── TreeSceneController.ts        # Renderer, EffectComposer, OrbitControls, input & PNG export
 │   │   └── utils.ts                      # Mulberry32 PRNG, scatter helper, pointInPolygon & shared types
-│   ├── App.tsx                           # Application state, timers, and keyboard shortcuts
+│   ├── App.tsx                           # Application state, audio autoplay/unlock, timers & shortcuts
 │   ├── index.css                         # Full-screen styles, glassmorphism & responsive media queries
 │   ├── main.tsx                          # React 19 entry point
-│   └── types.ts                          # ThemeMode, MotifMode, SceneControlState
+│   ├── types.ts                          # ThemeMode, MotifMode, SceneControlState
+│   └── vite-env.d.ts                     # Vite asset module types
 ├── index.html
 ├── package.json
 ├── tsconfig.json
@@ -307,7 +334,7 @@ No API keys or `.env` files are required — everything runs 100% locally in the
 | Command | Description |
 |---|---|
 | `npm run dev` | Starts the Vite development server on port `5173`. |
-| `npm run build` | Type-checks (`tsc -b`) and builds the split production bundle into `dist/`. |
+| `npm run build` | Type-checks (`tsc -b`) and builds the split production bundle + audio asset into `dist/`. |
 | `npm run preview` | Serves the production `dist/` bundle locally for preview. |
 | `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit`). |
 
@@ -319,7 +346,7 @@ No API keys or `.env` files are required — everything runs 100% locally in the
 npm run build
 ```
 
-`vite.config.ts` splits `react-vendor` (`react`, `react-dom`) and `three` into separate cacheable chunks alongside the application bundle in `dist/`. Because the app is a pure static SPA, `dist/` can be deployed directly to **Vercel**, **Netlify**, **Cloudflare Pages**, or **GitHub Pages** with zero backend configuration.
+`vite.config.ts` splits `react-vendor` (`react`, `react-dom`) and `three` into separate cacheable chunks alongside the application bundle and bundled `.mp3` asset in `dist/`. Because the app is a pure static SPA, `dist/` can be deployed directly to **Vercel**, **Netlify**, **Cloudflare Pages**, or **GitHub Pages** with zero backend configuration.
 
 ---
 
@@ -329,38 +356,38 @@ npm run build
 |---|---|---|
 | 1 | **Additive blending blew out the tree into white glare.** Overlapping 3,000+ additive sprites saturated RGB far past `1.0`. | Switched volumetric foliage, gifts, and interior motifs to `NormalBlending` with crisp alpha discard (`0.20–0.24`), and raised `UnrealBloomPass` threshold to `0.72` so only ornaments, starlight, fireworks, and golden rings bloom. |
 | 2 | **Upside-down ASCII glyphs in `gl_PointCoord`.** WebGL `gl_PointCoord.y` runs top-to-bottom (`0 → 1`), which inverts standard flipped textures. | Set `texture.flipY = false` on the `CanvasTexture` atlas and inset cell UVs (`0.06..0.94`) so every glyph renders upright with zero bleed. |
-| 3 | **Static reindeer looked edge-on as the camera orbited.** | Added a dynamic `uYaw` uniform driven by `atan2(camera.position.x, camera.position.z) - 0.14` so the stag always presents a crisp 3/4 side profile from any angle, while dimming the inner tree canopy behind it. |
+| 3 | **Static interior motifs looked edge-on as the camera orbited.** | Added a dynamic `uYaw` uniform driven by `atan2(camera.position.x, camera.position.z) - 0.14` so Reindeer, Snowflake, Bell, and Santa always face the viewer cleanly while dimming the inner canopy behind them. |
 | 4 | **High particle counts + 4× MSAA HalfFloat caused WebGL context loss on constrained GPUs.** | Used `samples: 0` on the `HalfFloatType` render target (atlas mipmaps + bloom already smooth sprite edges), optimized counts (`5,200` desktop / `3,400` mobile) with golden-angle stratification, and removed blocking external font links. |
-| 5 | **WebGL screenshots return blank frames without `preserveDrawingBuffer`.** | `captureCleanPng()` temporarily hides the cursor trail, calls `this.composer.render()` synchronously right before `ctx.drawImage()`, and composites the top greeting cleanly. |
-| 6 | **Distinguishing orbit drags from sky firework clicks or UI-restore taps.** | Pointer travel distance (`<= 6px`) separates taps from orbit drags; when UI is hidden, the first tap restores the controls and consumes the event so no accidental firework launches. |
-| 7 | **Strict WebGL1/GLSL ES 1.00 array indexing limits.** | Replaced dynamic attribute indexing into `uBurstOrigins[slot]` with a constant-index `for (int i = 0; i < 6; i++)` selector in `createFireworksMaterial`. |
+| 5 | **Browser autoplay policies block unmuted music before first interaction.** | Attempt immediate `audio.play()` on mount and arm one-time capture listeners (`pointerdown`, `keydown`, `touchstart`, `wheel`) that start looping playback on the user's first gesture. |
+| 6 | **WebGL screenshots return blank frames without `preserveDrawingBuffer`.** | `captureCleanPng()` temporarily hides the cursor trail, calls `this.composer.render()` synchronously right before `ctx.drawImage()`, and composites the top greeting cleanly. |
+| 7 | **Distinguishing orbit drags from sky firework clicks or UI-restore taps.** | Pointer travel distance (`<= 6px`) separates taps from orbit drags; when UI is hidden, the first tap restores the controls and consumes the event so no accidental firework launches. |
 
 ---
 
 ## Known Limitations
 
 * **WebGL required:** Devices or environments with WebGL disabled fall back to the `ErrorBoundary` alert screen.
-* **No automated E2E test suite yet:** Verified through strict TypeScript checking (`tsc -b`), production builds, and live multi-viewport Chromium browser QA.
+* **Browser autoplay policy:** Sound starts immediately where permitted, or automatically on the very first tap, click, key press, or scroll.
 * **Local-only greeting persistence:** Custom top greetings are saved in the browser's `localStorage` on the current device.
 
 ---
 
 ## Roadmap
 
-### Completed in 1.0.0
+### Completed in 1.1.0
 
 - [x] Dense 10-tier 3D ASCII Christmas tree, golden star topper, gifts, and concentric floor rings
 - [x] Rainbow ↔ Classic theme morph and helical Scatter / Assemble transition
-- [x] Five interactive ASCII motifs (`Fairy` with helical trace, `Reindeer`, `Snowflake`, `Bell`, `Sleigh`)
+- [x] Six interactive ASCII motifs (`Fairy` with helical trace, `Reindeer`, `Snowflake`, `Bell`, `Santa`, `Sleigh`)
+- [x] Always-on looping *Jingle Bells* background soundtrack
 - [x] Sky aurora, 7 diagonal shooting stars (`Meteors`), falling `Snow`, interactive `Fireworks`, and cursor comet trail
 - [x] Clean `.png` screenshot export (`Save PNG`) and `Hide UI` mode with `5s → 1s` countdown & tap-anywhere restore
-- [x] Responsive desktop pill + mobile `4×2` dock + adaptive 3D camera distance
+- [x] Responsive desktop pill + tablet/mobile `4×2` dock + landscape compact bar + adaptive 3D camera distance
 
 ### Planned
 
-- [ ] **Ambient spatial audio / festive chimes** toggle synchronized with bell swings and firework bursts
 - [ ] **Shareable URL presets** (encoding theme, motif, and custom greeting into query params)
-- [ ] **Automated Playwright visual regression tests** across desktop and mobile viewports
+- [ ] **Automated Playwright visual regression tests** across desktop, tablet, and mobile viewports
 
 ---
 
@@ -368,6 +395,7 @@ npm run build
 
 | Problem | Likely cause and fix |
 |---|---|
+| Music does not play immediately on load | Browsers require a user gesture for unmuted audio — click, tap, scroll, or press any key once to start playback automatically. |
 | Blank screen or *"Unable to initialize 3D WebGL Scene"* | Hardware acceleration / WebGL may be disabled or blocked after a GPU reset. Enable hardware acceleration or reload in a fresh tab. |
 | `npm run dev` says port `5173` is busy | Stop any existing Vite process on `5173`, or run `npx vite --port 5174`. |
 | Saved PNG looks smaller than monitor resolution | Pixel ratio is capped (`<= 2` desktop, `<= 1.5` mobile) for 60 fps performance. |

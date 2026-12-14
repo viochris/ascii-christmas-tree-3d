@@ -13,6 +13,7 @@ import { createFireworksLayer, type FireworksLayerResult } from './layers/Firewo
 import { createFloorLayer } from './layers/FloorLayer';
 import { createGiftsLayer } from './layers/GiftsLayer';
 import { createReindeerLayer } from './layers/ReindeerLayer';
+import { createSantaLayer } from './layers/SantaLayer';
 import { createSkyEffectsLayer } from './layers/SkyEffectsLayer';
 import { createSleighLayer } from './layers/SleighLayer';
 import { createSnowflakeLayer } from './layers/SnowflakeLayer';
@@ -54,6 +55,8 @@ export class TreeSceneController {
   private readonly snowflakePoints: THREE.Points;
   private readonly bellMat: THREE.ShaderMaterial;
   private readonly bellPoints: THREE.Points;
+  private readonly santaMat: THREE.ShaderMaterial;
+  private readonly santaPoints: THREE.Points;
   private readonly sleighMat: THREE.ShaderMaterial;
   private readonly sleighPoints: THREE.Points;
 
@@ -69,6 +72,7 @@ export class TreeSceneController {
   private targetFairy = 0;
   private targetSnowflake = 0;
   private targetBell = 0;
+  private targetSanta = 0;
   private targetSleigh = 0;
   private targetSnow = 1;
   private targetMeteors = 1;
@@ -79,6 +83,7 @@ export class TreeSceneController {
   private currentFairy = 0;
   private currentSnowflake = 0;
   private currentBell = 0;
+  private currentSanta = 0;
   private currentSleigh = 0;
   private currentSnow = 1;
   private currentMeteors = 1;
@@ -120,6 +125,7 @@ export class TreeSceneController {
     this.currentFairy = this.targetFairy;
     this.currentSnowflake = this.targetSnowflake;
     this.currentBell = this.targetBell;
+    this.currentSanta = this.targetSanta;
     this.currentSleigh = this.targetSleigh;
     this.currentSnow = this.targetSnow;
     this.currentMeteors = this.targetMeteors;
@@ -263,6 +269,13 @@ export class TreeSceneController {
     this.geometries.push(bell.geometry);
     this.materials.push(bell.material);
     this.scene.add(bell.points);
+
+    const santa = createSantaLayer(this.atlasTexture, this.isMobile);
+    this.santaMat = santa.material;
+    this.santaPoints = santa.points;
+    this.geometries.push(santa.geometry);
+    this.materials.push(santa.material);
+    this.scene.add(santa.points);
 
     const sleigh = createSleighLayer(this.atlasTexture, this.isMobile);
     this.sleighMat = sleigh.material;
@@ -408,6 +421,7 @@ export class TreeSceneController {
     this.targetFairy = state.motif === 'fairy' ? 1 : 0;
     this.targetSnowflake = state.motif === 'snowflake' ? 1 : 0;
     this.targetBell = state.motif === 'bell' ? 1 : 0;
+    this.targetSanta = state.motif === 'santa' ? 1 : 0;
     this.targetSleigh = state.motif === 'sleigh' ? 1 : 0;
     this.targetSnow = state.showSnow ? 1 : 0;
     this.targetMeteors = state.showMeteors ? 1 : 0;
@@ -591,6 +605,7 @@ export class TreeSceneController {
       this.currentReindeer,
       this.currentSnowflake,
       this.currentBell,
+      this.currentSanta,
     );
 
     for (const mat of [this.treeMat, this.starMat, this.giftsMat]) {
@@ -627,6 +642,12 @@ export class TreeSceneController {
     this.bellMat.uniforms.uYaw.value = yaw;
     this.bellPoints.visible = this.currentBell > 0.005;
 
+    this.santaMat.uniforms.uTime.value = elapsed;
+    this.santaMat.uniforms.uWeight.value = this.currentSanta;
+    this.santaMat.uniforms.uScatter.value = this.currentScatter;
+    this.santaMat.uniforms.uYaw.value = yaw;
+    this.santaPoints.visible = this.currentSanta > 0.005;
+
     this.sleighMat.uniforms.uTime.value = elapsed;
     this.sleighMat.uniforms.uWeight.value = this.currentSleigh;
     this.sleighMat.uniforms.uScatter.value = this.currentScatter;
@@ -652,6 +673,7 @@ export class TreeSceneController {
     this.currentFairy = THREE.MathUtils.damp(this.currentFairy, this.targetFairy, 3.6, delta);
     this.currentSnowflake = THREE.MathUtils.damp(this.currentSnowflake, this.targetSnowflake, 3.6, delta);
     this.currentBell = THREE.MathUtils.damp(this.currentBell, this.targetBell, 3.6, delta);
+    this.currentSanta = THREE.MathUtils.damp(this.currentSanta, this.targetSanta, 3.6, delta);
     this.currentSleigh = THREE.MathUtils.damp(this.currentSleigh, this.targetSleigh, 3.6, delta);
     this.currentSnow = THREE.MathUtils.damp(this.currentSnow, this.targetSnow, 4.2, delta);
     this.currentMeteors = THREE.MathUtils.damp(this.currentMeteors, this.targetMeteors, 4.2, delta);

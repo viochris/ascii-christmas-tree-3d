@@ -22,10 +22,21 @@ const MOTIF_LABELS: Record<MotifMode, string> = {
   reindeer: 'Reindeer',
   snowflake: 'Snowflake',
   bell: 'Bell',
+  santa: 'Santa',
   sleigh: 'Sleigh',
 };
 
 function MotifIcon({ motif }: { motif: MotifMode }) {
+  if (motif === 'santa') {
+    return (
+      <>
+        <path d="M5 13c0-4 3.1-7 7-7s7 3 7 7" />
+        <path d="M4 13h16" />
+        <circle cx="17.5" cy="7.5" r="1.5" />
+        <path d="M7.5 14c0 3.5 2 6 4.5 6s4.5-2.5 4.5-6" />
+      </>
+    );
+  }
   if (motif === 'fairy') {
     return (
       <>
@@ -172,7 +183,7 @@ export const ControlBar = React.memo<ControlBarProps>(
                 tabIndex={isHidden ? -1 : 0}
                 className={`ctrl-btn ${hasMotif ? 'ctrl-btn--active-ice' : ''}`}
                 aria-pressed={hasMotif}
-                title="Cycle ASCII motif: Fairy, Reindeer, Snowflake, Bell, Sleigh (R / M)"
+                title="Cycle ASCII motif: Fairy, Reindeer, Snowflake, Bell, Santa, Sleigh (R / M)"
               >
                 <svg
                   className="ctrl-icon"

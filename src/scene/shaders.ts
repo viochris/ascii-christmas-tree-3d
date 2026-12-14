@@ -380,6 +380,100 @@ export function createMotifMaterial({
   });
 }
 
+export function createSantaMaterial(atlas: THREE.Texture): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uWeight: { value: 0 },
+      uScatter: { value: 0 },
+      uYaw: { value: 0 },
+      uPixelRatio: { value: 1 },
+      uViewportScale: { value: 360 },
+      uAtlas: { value: atlas },
+    },
+    vertexShader: /* glsl */ `
+      precision highp float;
+
+      attribute vec3 aSwirlOffset;
+      attribute vec3 aColor;
+      attribute float aCharIndex;
+      attribute float aSize;
+      attribute float aPhase;
+      attribute float aWave;
+
+      uniform float uTime;
+      uniform float uWeight;
+      uniform float uScatter;
+      uniform float uYaw;
+      uniform float uPixelRatio;
+      uniform float uViewportScale;
+
+      varying vec3 vColor;
+      varying float vCharIndex;
+      varying float vAlpha;
+
+      void main() {
+        float appear = smoothstep(0.02, 0.95, uWeight);
+        float dissolve = 1.0 - appear;
+        float scatterMix = uScatter;
+
+        vec3 pos = position;
+
+        // Gentle cheerful arm wave around right shoulder (0.38, 2.24)
+        if (aWave > 0.5) {
+          float waveAngle = sin(uTime * 3.4) * 0.16;
+          float cw = cos(waveAngle);
+          float sw = sin(waveAngle);
+          vec2 rel = pos.xy - vec2(0.38, 2.24);
+          pos.xy = vec2(rel.x * cw - rel.y * sw, rel.x * sw + rel.y * cw) + vec2(0.38, 2.24);
+        }
+
+        pos += aSwirlOffset * (dissolve * 1.15 + scatterMix * 2.8);
+        pos.y += sin(uTime * 1.8 + aPhase * 0.5) * 0.018 * appear;
+
+        float angle = (dissolve * 1.4 + scatterMix * 2.4) * (0.7 + 0.3 * fract(aPhase));
+        float cs = cos(angle);
+        float sn = sin(angle);
+        pos.xz = mat2(cs, -sn, sn, cs) * pos.xz;
+
+        // Track camera Y-azimuth so Santa always faces viewer clearly
+        float cy = cos(uYaw);
+        float sy = sin(uYaw);
+        pos.xz = vec2(pos.x * cy + pos.z * sy, -pos.x * sy + pos.z * cy);
+
+        float twinkle = 0.94 + 0.08 * sin(uTime * 2.4 + aPhase);
+        vColor = aColor * twinkle;
+        vCharIndex = aCharIndex;
+        vAlpha = appear * (1.0 - 0.85 * scatterMix);
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        gl_PointSize = clamp(aSize * appear * uPixelRatio * (uViewportScale / max(-mvPosition.z, 1.0)), 2.0, 52.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision highp float;
+
+      ${ASCII_GLYPH_SAMPLING_GLSL}
+
+      varying vec3 vColor;
+      varying float vCharIndex;
+      varying float vAlpha;
+
+      void main() {
+        float glyph = sampleAsciiGlyph(vCharIndex, gl_PointCoord);
+        float alpha = glyph * vAlpha;
+        if (alpha < 0.24) discard;
+        gl_FragColor = vec4(vColor, alpha);
+      }
+    `,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+  });
+}
+
 export function createSleighMaterial(atlas: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
