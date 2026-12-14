@@ -33,6 +33,7 @@ export function App() {
   const sceneRef = useRef<SceneCanvasHandle>(null);
   const savedTimerRef = useRef<number | null>(null);
   const countdownIntervalRef = useRef<number | null>(null);
+  const audioCountdownIntervalRef = useRef<number | null>(null);
 
   const [controlState, setControlState] = useState<SceneControlState>({
     isScattered: false,
@@ -54,6 +55,7 @@ export function App() {
   const [isUiHidden, setIsUiHidden] = useState(false);
   const [hideCountdown, setHideCountdown] = useState(0);
   const [justSaved, setJustSaved] = useState(false);
+  const [audioHintCountdown, setAudioHintCountdown] = useState(0);
 
   const isUiHiddenRef = useRef(isUiHidden);
   useEffect(() => {
@@ -162,10 +164,41 @@ export function App() {
   }, [clearCountdownTimer]);
 
   // Always-on background Christmas song: starts unmuted immediately when permitted by browser;
-  // if blocked before first gesture, silently pre-buffers and unmutes on first interaction without UI prompts
+  // if browser blocks unmuted autoplay on fresh load, shows a 5s->1s tap hint that auto-hides at 0
+  // while silently keeping gesture listeners active to unmute on any interaction
   useEffect(() => {
     const audio = getBackgroundAudio();
     let disposed = false;
+    let countdownStarted = false;
+
+    const clearAudioCountdown = () => {
+      if (audioCountdownIntervalRef.current !== null) {
+        window.clearInterval(audioCountdownIntervalRef.current);
+        audioCountdownIntervalRef.current = null;
+      }
+    };
+
+    const dismissAudioHint = () => {
+      clearAudioCountdown();
+      setAudioHintCountdown(0);
+    };
+
+    const startAudioCountdown = () => {
+      if (disposed || countdownStarted) return;
+      countdownStarted = true;
+      clearAudioCountdown();
+      setAudioHintCountdown(5);
+
+      audioCountdownIntervalRef.current = window.setInterval(() => {
+        setAudioHintCountdown((prev) => {
+          if (prev <= 1) {
+            clearAudioCountdown();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    };
 
     const unlockEvents = [
       'pointerdown',
@@ -191,13 +224,15 @@ export function App() {
         .then(() => {
           if (disposed) return;
           if (!audio.paused && !audio.muted) {
+            dismissAudioHint();
             removeUnlockListeners();
           }
         })
         .catch(() => {
           if (disposed || !fallbackMuted) return;
           // Browser blocked unmuted autoplay before first interaction:
-          // silently pre-buffer muted so audio starts instantly on first tap/drag/key
+          // pre-buffer muted and display 5s->1s hint pill that fades away automatically
+          startAudioCountdown();
           audio.muted = true;
           void audio.play().catch(() => {});
         });
@@ -221,6 +256,7 @@ export function App() {
 
     return () => {
       disposed = true;
+      clearAudioCountdown();
       audio.removeEventListener('canplay', onCanPlay);
       removeUnlockListeners();
     };
@@ -291,6 +327,29 @@ export function App() {
           onGreetingChange={handleGreetingChange}
           theme={controlState.theme}
         />
+        <div
+          className={`audio-unlock-pill ${audioHintCountdown > 0 ? 'audio-unlock-pill--visible' : ''}`}
+          role="status"
+          aria-live="polite"
+          aria-hidden={audioHintCountdown <= 0}
+        >
+          <svg
+            className="audio-unlock-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+          <span>Tap anywhere to start music</span>
+          <span className="hide-hint-countdown">{Math.max(1, audioHintCountdown)}s</span>
+        </div>
         <ControlBar
           state={controlState}
           isHidden={isUiHidden}
