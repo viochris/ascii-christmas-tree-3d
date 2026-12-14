@@ -1,0 +1,17 @@
+export type ThemeMode = 'rainbow' | 'classic';
+
+export type MotifMode =
+  | 'none'
+  | 'fairy'
+  | 'reindeer'
+  | 'snowflake'
+  | 'bell'
+  | 'sleigh';
+
+export interface SceneControlState {
+  isScattered: boolean;
+  theme: ThemeMode;
+  motif: MotifMode;
+  showSnow: boolean;
+  showMeteors: boolean;
+}
